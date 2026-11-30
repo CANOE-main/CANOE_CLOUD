@@ -277,12 +277,13 @@ dunsky:
   download_url: https://webarchiveweb.wayback.bac-lac.canada.ca/web/20260913144437id_/https://natural-resources.canada.ca/energy-efficiency/transportation-energy-efficiency/resource-library/electric-vehicle-charging-infrastructure-canada
   sha256: 6a161a37a46f28946a5787f7dbdf6c03c0023818e0dde8e21ebc6e4dc42a5c15
   bytes: 446857
-# The ZIP includes 23100308_MetaData.csv, so the ZIP pin covers the metadata. Transport's pin on the
-# WDS metadata JSON (08007a6b...) is not used: that JSON changes even when the release does not.
+# Transport pins the WDS metadata JSON in its re-serialized form (json.dumps, indent=2), so the ingestor
+# checks metadata_sha256 against that form; the raw response is what bronze stores.
 statcan_transport:
   pins:
     23100308:
       zip_sha256: 09397af821ad73962b555b558d8547fa75ff8c22c28a9d383e20ed58ff43d608
+      metadata_sha256: 08007a6bbbe9ddb6fc9b70743cc698eed9c5d9d7fa9d8683ae55ba4967401ab9
 ontario_mto:
   files:
   - year: 2014

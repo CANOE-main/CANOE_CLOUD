@@ -476,7 +476,9 @@ def ingest_statcan_transport(output_dir: Path) -> dict:
     """Ingests StatCan transport tables 20-10-0021, 20-10-0025, 23-10-0308, 34-10-0254, 23-10-0142 via WDS.
 
     Each full-table ZIP includes its own {pid}_MetaData.csv, so pinning the ZIP pins the metadata.
-    The WDS cube metadata JSON is kept as an unpinned extra: it changes even when the data does not.
+    The WDS cube metadata JSON is saved as received. canoe-transportation caches it re-serialized as
+    json.dumps(payload, ensure_ascii=False, indent=2) + "\n" and pins that form, so a metadata pin is
+    checked against the same serialization.
     """
     tables = ["20100021", "20100025", "23100308", "34100254", "23100142"]
     pins = get_config().get("statcan_transport", {}).get("pins", {})
@@ -498,8 +500,15 @@ def ingest_statcan_transport(output_dir: Path) -> dict:
         resp = sess.post("https://www150.statcan.gc.ca/t1/wds/rest/getCubeMetadata",
                          json=[{"productId": int(tbl)}], timeout=60)
         resp.raise_for_status()
-        with open(output_dir / f"{tbl}-metadata.json", "wb") as f:
+        file_path = output_dir / f"{tbl}-metadata.json"
+        with open(file_path, "wb") as f:
             f.write(resp.content)
+        if pin.get("metadata_sha256"):
+            import hashlib
+            normalized = json.dumps(resp.json(), ensure_ascii=False, indent=2) + "\n"
+            digest = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+            if digest != pin["metadata_sha256"]:
+                raise ValueError(f"{file_path.name}: sha256 {digest} (transport's JSON serialization) does not match pinned {pin['metadata_sha256']}")
 
     return {
         "file_path": str(output_dir),

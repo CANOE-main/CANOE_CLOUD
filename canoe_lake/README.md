@@ -76,7 +76,7 @@ Pin notes (canoe-transportation's 2026-11 update re-pinned several sources):
 - `atb_transport`, `fueleconomy`, `epri_regen` (page and data module): pinned to transport's current values.
 - `dunsky`: the live page changes with each site cache refresh, so the pinned copy is downloaded from Library and Archives Canada's web archive.
 - `afdc`: transport re-pinned the public 2025-12-31 snapshot. The two medium/heavy-vehicle snapshots are pinned by CANOE_CLOUD (2026-11-27); their values match transport's old pins apart from the new `ev_power_sharing` field. The 2026-11-14 snapshot uses AFDC's live endpoint, so it will drift again.
-- `statcan_transport`: each table ZIP includes its `_MetaData.csv`, so the ZIP pin covers the metadata. The WDS metadata JSON is downloaded but not pinned.
+- `statcan_transport`: the 23-10-0308 ZIP and WDS metadata JSON are both pinned. Bronze keeps the raw metadata response, and the pin is checked against transport's serialization of it (`json.dumps(..., ensure_ascii=False, indent=2)`), which is how transport caches it.
 - `eafo`: pinned by CANOE_CLOUD to the 2026-11-27 CSVs, because EAFO replaced the files transport pinned and keeps no old versions. The page HTML is not pinned, as it carries per-request tokens. EAFO updates the current year's rows (and has restated fleet history), so expect these pins to go stale.
 - The iZEV data dictionary PDF has no pin; transport does not download it.
 
