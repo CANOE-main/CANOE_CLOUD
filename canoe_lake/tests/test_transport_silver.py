@@ -1,6 +1,5 @@
 """Fixture tests for the transport silver parsers. They use small hand-made inputs, so
-they run anywhere, without the lake or canoe-transportation. Parity with transport on
-the real bronze files is in test_transport_parity.py."""
+they run anywhere, without the lake or canoe-transportation."""
 
 import pandas as pd
 import pytest

@@ -90,9 +90,7 @@ Conventions:
 - A Canadian geography keeps the source's own label and adds `region_code` in CANOE's codes (AB, BC, MB, NB, NLLAB, NS, ON, PEI, QC, SK), plus YT, NT, NU and CAN. Composite regions are kept as published and never folded into a province: BCT is British Columbia plus the three territories, and ATL is NRCan's Atlantic total. `is_aggregate` is true for CAN, ATL and BCT, so summing every row of a table would double-count.
 - If a bronze file no longer has the structure its parser expects (a missing column, file or label), the transformer raises `TransportSilverError` instead of writing silver.
 
-Checks: `tests/test_transport_silver.py` runs each parser on small hand-made inputs and needs nothing else. `tests/test_transport_parity.py` compares silver with canoe-transportation's own normalized output, and skips unless two environment variables are set:
-- `CANOE_TRANSPORT_INTERIM`: a transport `inputs/1_interim` folder built from this lake's bronze. To make one, copy a canoe-transportation checkout (01735f1), fill its `inputs/0_cache`, `inputs/0_external_models` and `inputs/0_manual_params` from the bronze files, and run `uv run python src/build_transport.py --scenario config/scenarios/default.yaml` offline. `tools/bronze_to_transport.py` does the filling.
-- `CANOE_TRANSPORT_REPO`: a canoe-transportation checkout, for its manual parameter files.
+Tests: `tests/test_transport_silver.py` runs each parser on small hand-made inputs. It needs nothing but this package.
 
 Silver tables:
 
