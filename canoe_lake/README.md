@@ -97,3 +97,8 @@ Silver tables:
 | Silver table(s) | Bronze source | Contents |
 |---|---|---|
 | `transport_manual_*` | the six manual sources | Each file as published, with numeric columns typed and citation text unchanged |
+| `bea_deflator` | `bea_deflator` | US GDP implicit price deflator by year, from the registered ALFRED vintage |
+| `fueleconomy_vehicles` | `fueleconomy` | Every column of FuelEconomy.gov `vehicles.csv` |
+| `epa_omega_baseline` | `epa_omega` | The registered OMEGA plug-in baseline extract, with typed row ids and sales |
+| `gcam_ucd_transport` | `gcam` | The whole GCAM UCD transport table in long form (transport uses Canadian motorcycles only) |
+| `izev_incentives` | `izev` | Every iZEV incentive record from all fiscal-year files, with recipient and dealership region codes |
