@@ -7,7 +7,7 @@ in the sibling modules; rules are in canoe_lake/transport_silver.yaml.
 from pathlib import Path
 
 from canoe_lake.silver import register_silver
-from canoe_lake.transport import manual, nrcan, research, statcan, tables, workbooks
+from canoe_lake.transport import atb, manual, nrcan, research, statcan, tables, workbooks
 
 # --- Reviewed manual parameters (one bronze source per file) --------------------------
 
@@ -116,3 +116,15 @@ def transform_statcan_23100308(bronze_path: Path):
 @register_silver("statcan_34100254", bronze_source="statcan_transport")
 def transform_statcan_34100254(bronze_path: Path):
     return statcan.read_province_table(bronze_path, "34-10-0254-01")
+
+
+# --- ATB and Autonomie ----------------------------------------------------------------
+
+@register_silver("atb_transport", bronze_source="atb_transport")
+def transform_atb(bronze_path: Path):
+    return atb.read_atb(bronze_path)
+
+
+@register_silver("anl_bean_coefficients", bronze_source="anl_autonomie")
+def transform_anl_bean(bronze_path: Path):
+    return atb.read_bean_coefficients(bronze_path)

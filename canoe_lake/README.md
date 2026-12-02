@@ -110,3 +110,5 @@ Silver tables:
 | `nrcan_ceud` | `nrcan_ceud_transport` | Every CEUD transportation table (provinces, ATL and Canada) in long form; `nrcan_region` keeps NRCan's file code, so `bct` rows (written as BC) can be told apart |
 | `nrcan_fcr_*` | `nrcan_fcr` | Each Fuel Consumption Ratings file as published, with typed model years |
 | `statcan_20100021`, `statcan_20100025`, `statcan_20100025_subprovincial`, `statcan_23100142`, `statcan_23100308`, `statcan_34100254` | `statcan_transport` | Every row of each table, with scaled values, `geo_level` and region codes. 20-10-0025 is split at province level (the part below is 8.1 million rows) |
+| `atb_transport_*` | `atb_transport` | Every table in the 2024 ATB archive except the 258 MB `vehicles_fuels.csv` join |
+| `anl_bean_coefficients` | `anl_autonomie` | BEAN MD/HD maintenance coefficients |
