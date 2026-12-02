@@ -178,3 +178,18 @@ nrcan_fcr:
       file: my2026-fuel-consumption-ratings.csv
       required_columns: *ice
       required_non_null_columns: *ice_nn
+
+statcan:
+  scalar_factor_multipliers: {units: 1.0, tens: 10.0, hundreds: 100.0, thousands: 1000.0, millions: 1000000.0, billions: 1000000000.0}
+  tables:
+    "20-10-0021-01":
+      required_columns: [REF_DATE, GEO, DGUID, Fuel type, Vehicle type, Statistics, UOM, SCALAR_FACTOR, VALUE]
+    "20-10-0025-01":
+      required_columns: [REF_DATE, GEO, DGUID, Fuel type, Vehicle type, Statistics, UOM, SCALAR_FACTOR, VALUE]
+    "23-10-0308-01":
+      required_columns: [REF_DATE, GEO, DGUID, Vehicle Type, Fuel Type, Statistics, UOM, SCALAR_FACTOR, VALUE]
+    "34-10-0254-01":
+      required_columns: [REF_DATE, GEO, DGUID, "Public transit assets, average expected useful life", UOM, SCALAR_FACTOR, VALUE]
+    "23-10-0142-01":
+      freight: true  # GEO is the origin; a second column holds the destination
+      required_columns: [REF_DATE, GEO, "Geography, destination of shipments", "Mode of transportation", "Commodity group", Characteristics, UOM, SCALAR_FACTOR, VALUE]

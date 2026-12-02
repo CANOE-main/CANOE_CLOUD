@@ -1,10 +1,13 @@
 """Fixture tests for the transport silver parsers. They use small hand-made inputs, so
 they run anywhere, without the lake or canoe-transportation."""
 
+import io
+import zipfile
+
 import pandas as pd
 import pytest
 
-from canoe_lake.transport import manual, nrcan, regions, research, tables, workbooks
+from canoe_lake.transport import manual, nrcan, regions, research, statcan, tables, workbooks
 from canoe_lake.transport.common import TransportSilverError
 
 
@@ -167,3 +170,27 @@ def test_ceud_table_long_form_with_group_headers():
                       "Cars|Cars Activity"]
     assert len(long) == 5  # the "n.a." cell is dropped
     assert long.loc[long.raw_series.str.endswith("Gasoline"), "unit"].iloc[0] == "PJ"
+
+
+# --- StatCan --------------------------------------------------------------------------
+
+def test_statcan_table_codes_regions_and_levels(tmp_path):
+    rows = [
+        ["2020", "Canada", "2021A000011124", "Gasoline", "Passenger cars", "Number of vehicles"],
+        ["2020", "Ontario ", "2021A000235", "Gasoline", "Passenger cars", "Number of vehicles"],
+        ["2020", "Ajax", "2016A00053518005", "Gasoline", "Passenger cars", "Number of vehicles"],
+        ["2020", "Toronto, Ontario", "2016S0503535", "Gasoline", "Passenger cars", "Number of vehicles"],
+    ]
+    frame = pd.DataFrame(rows, columns=["REF_DATE", "GEO", "DGUID", "Fuel type", "Vehicle type", "Statistics"])
+    frame["UOM"], frame["SCALAR_FACTOR"], frame["VALUE"] = "Units", "thousands", [5.0, 2.0, 0.1, 1.0]
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("20100025.csv", frame.to_csv(index=False))
+    (tmp_path / "20100025-eng.zip").write_bytes(buffer.getvalue())
+    split = statcan.read_split_by_level(tmp_path, "20-10-0025-01", "statcan_20100025")
+    top, below = split["statcan_20100025"], split["subprovincial"]
+    assert top.region_code.tolist() == ["CAN", "ON"] and "geography" not in top  # names replaced by codes
+    assert top.is_aggregate.tolist() == [True, False]
+    assert below.geo_level.tolist() == ["census_subdivision", "metro_or_urban_area"]
+    assert below.region_code.tolist() == ["ON", "ON"]
+    assert top.scaled_value.tolist() == [5000.0, 2000.0]
