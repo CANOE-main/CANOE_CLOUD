@@ -118,3 +118,5 @@ Silver tables:
 | `dunsky_report_tables`, `dunsky_report_cells` | `dunsky` | Every table in the Dunsky report page, span-expanded, one row per cell |
 | `ontario_mto_report_1` to `_5`, `ontario_mto_report_a` | `ontario_mto` | Every Ontario vehicle population report for every edition in bronze, all vehicle classes |
 | `epri_regen` | `epri_regen` | Every chart on the US-REGEN v2025 transportation page, every vehicle type, in long form |
+| `epa_moves_survival` | `epa_moves` | MOVES6 Table C-1 survival rates by age, all four vehicle classes |
+| `faa_economic_values` | `faa` | Every All Aircraft column of FAA Tables 3-6, 3-7, 3-9, 3-10, 4-7 and 4-8 |

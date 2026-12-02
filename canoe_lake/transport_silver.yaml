@@ -307,3 +307,65 @@ epri_regen:
   payload_file: transportation.html-D61TmitO.js
   payload_href: "/assets/transportation.html-D61TmitO.js"
   expected_charts: [chart1, chart2, chart3, chart4]
+
+epa_moves:
+  document_id: EPA-420-R-26-010
+  pdf_page: 189
+  source_page: 187
+  source_table: Table C-1
+  table_title: Table C-1 Vehicle survival rate by age
+  class_header_fragments: [Heavy-duty Vehicles, '(Buses, Single Unit Trucks', 'and Combination Trucks)']
+  class_columns:  # left to right; transport reads the last three
+    - Motorcycles
+    - Passenger Cars
+    - Light-duty Trucks (Passenger and Light Commercial)
+    - Heavy-duty Vehicles (Buses, Single Unit Trucks and Combination Trucks)
+  expected_ages: {start: 0, end: 40}
+  unit: annual survival-rate fraction
+
+faa:
+  minimum_extracted_text_characters: 1000
+  data_period: "YE June 2023"
+  sections:
+    section_3_capacity:
+      file: faa_economic_values_2024_section_3_capacity.pdf
+      tables:
+        "3-6":
+          operating_group: passenger
+          aircraft_category: "All Aircraft"
+          title: "Table 3-6: Part 121 Passenger Air Carriers Capacity and Utilization Factors"
+          required_header_labels: ["Aircraft Category", Passenger, Capacity, Load, Factor, Average, Block, Speed, "(MPH)"]
+          ordered_columns: [block_hours, departures, passenger_capacity, passenger_load_factor, cargo_capacity, cargo_load_factor, crew_size, average_block_speed]
+        "3-7":
+          operating_group: passenger
+          aircraft_category: "All Aircraft"
+          title: "Table 3-7: Part 121 Passenger Air Carriers Fleet Size and Daily Utilization"
+          required_header_labels: ["Aircraft Category", "Block Hours", "Number of", Aircraft, Daily, Utilization, "(hours)"]
+          ordered_columns: [block_hours_for_number, number_of_aircraft, block_hours_for_daily_utilization, average_daily_utilization]
+        "3-9":
+          operating_group: cargo
+          aircraft_category: "All Aircraft"
+          title: "Table 3-9: Part 121 All-Cargo Air Carriers Capacity and Utilization Factors"
+          required_header_labels: ["Aircraft Category", Cargo, Capacity, Load, Factor, Average, Block, Speed, "(MPH)"]
+          ordered_columns: [block_hours, departures, cargo_capacity, cargo_load_factor, crew_size, average_block_speed]
+        "3-10":
+          operating_group: cargo
+          aircraft_category: "All Aircraft"
+          title: "Table 3-10: Part 121 All-Cargo Air Carriers Fleet Size and Daily Utilization"
+          required_header_labels: ["Aircraft Category", "Block Hours", "Number of", Aircraft, Daily, Utilization, "(hours)"]
+          ordered_columns: [block_hours_for_number, number_of_aircraft, block_hours_for_daily_utilization, average_daily_utilization]
+    section_4_operating_costs:
+      file: faa_economic_values_2024_section_4_operating_costs.pdf
+      tables:
+        "4-7":
+          operating_group: passenger
+          aircraft_category: "All Aircraft"
+          title: "Table 4-7: YE June 2023 Part 121 Passenger Air Carriers Direct Operating and Fixed Costs per Block Hour"
+          required_header_labels: ["Aircraft Category", "Cost per Block Hour", Maintenance, Total, Variable, Block, Hours]
+          ordered_columns: [fuel_and_oil, maintenance, crew, total_variable, depreciation, rentals, insurance, other, total_fixed, total, block_hours]
+        "4-8":
+          operating_group: cargo
+          aircraft_category: "All Aircraft"
+          title: "Table 4-8: YE June 2023 Part 121 All-Cargo Air Carriers Direct Operating and Fixed Costs per Block Hour"
+          required_header_labels: ["Aircraft Category", "Cost per Block Hour", Maintenance, Total, Variable, Block, Hours]
+          ordered_columns: [fuel_and_oil, maintenance, crew, total_variable, depreciation, rentals, insurance, other, total_fixed, total, block_hours]

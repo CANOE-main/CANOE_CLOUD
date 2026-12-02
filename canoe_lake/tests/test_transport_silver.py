@@ -9,8 +9,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from canoe_lake.transport import (afdc, atb, dunsky, epri, manual, model_outputs, nrcan, ontario, regions,
-                                  research, statcan, tables, workbooks)
+from canoe_lake.transport import (afdc, atb, dunsky, epri, manual, model_outputs, nrcan, ontario, pdf_tables,
+                                  regions, research, statcan, tables, workbooks)
 from canoe_lake.transport.common import TransportSilverError
 
 
@@ -325,3 +325,15 @@ def test_epri_extracts_every_measure(tmp_path):
     chart1 = frame[frame.chart_id.eq("chart1")].set_index("measure_key")
     assert chart1.loc["car", "value"] == 100.0 and np.isnan(chart1.loc["suv", "value"])
     assert chart1.loc["car", "technology"] == "BEV"
+
+
+# --- FAA ------------------------------------------------------------------------------
+
+def test_faa_all_aircraft_row():
+    table = {"title": "Table 4-7: Costs", "operating_group": "passenger", "aircraft_category": "All Aircraft",
+             "required_header_labels": ["Maintenance"], "ordered_columns": ["maintenance", "share", "block_hours"]}
+    text = "Table 4-7: Costs Aircraft Category Maintenance Share Hours Wide $1,234.5 12.5% 9,000 " \
+           "All Aircraft $2,000 10.0% 50,000 Source: FAA"
+    records = pdf_tables._faa_table(text, "4-7", table, "section_4", "YE June 2023")
+    assert [(r["column"], r["value"], r["value_kind"]) for r in records] == [
+        ("maintenance", 2000.0, "currency"), ("share", 10.0, "percent"), ("block_hours", 50000.0, "number")]
