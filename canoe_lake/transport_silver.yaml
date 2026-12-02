@@ -98,3 +98,18 @@ nhts:
     trips: {member: tripv2pub.csv, keys: [HOUSEID, PERSONID, TRIPID]}
     vehicles: {member: vehv2pub.csv, keys: [HOUSEID, VEHID]}
     long_distance: {member: ldtv2pub.csv, keys: [HOUSEID, PERSONID]}
+
+eafo:
+  vehicle_classes: {M1: m1, N1: n1, N2_N3: n2_n3}
+  quantities:
+    fleet: "fleet_{suffix}_total_number"
+    fleet_share: "af_percentage_total_fleet_{suffix}"
+    registrations: "new_registrations_{suffix}"
+    registrations_share: "market_share_new_registrations_{suffix}"
+
+hatch:
+  files:
+    observations_original: 10231865_HATCH_v1.5_Clean.csv
+    observations_extended: 19579793_HATCH_national_1.5.csv
+    growth_rates_original: 10056128_AllGrowthRates.csv
+    growth_characteristics_extended: 19579793_HATCH_growth_characteristics.csv
