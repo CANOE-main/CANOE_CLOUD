@@ -278,3 +278,7 @@ ramp_profiles:
   common_profiles:
     mobility_w: [Mobility Profiles.csv, Mobility Profile]   # temperature-adjusted battery-side power, W
     active_drivers: [Usage.csv, Usage]                       # simultaneous active drivers
+
+dunsky:
+  # Tables transport reads; all other report tables are kept too.
+  required_tables: [t6, t12, t19, t21, t430, t31, t38, t44]

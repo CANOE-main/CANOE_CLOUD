@@ -115,3 +115,4 @@ Silver tables:
 | `afdc_stations_*` | `afdc` | One table per AFDC snapshot, every station field, with reconciled EVSE port counts |
 | `greet_vehicle_cycle_*` | `greet_vehicle_cycle` | The registered GREET result bank (gases, combined-CO2 exclusions, cases), checked against its manifest |
 | `ramp_profiles_nhts2022`, `ramp_profiles_tts2016`, `ramp_profiles_runs` | `ramp_profiles` | Minute-level RAMP-mobility charging (per strategy), mobility power and active drivers, and run metadata |
+| `dunsky_report_tables`, `dunsky_report_cells` | `dunsky` | Every table in the Dunsky report page, span-expanded, one row per cell |

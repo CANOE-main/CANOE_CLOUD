@@ -8,8 +8,8 @@ import zipfile
 import pandas as pd
 import pytest
 
-from canoe_lake.transport import (afdc, atb, manual, model_outputs, nrcan, regions, research, statcan, tables,
-                                  workbooks)
+from canoe_lake.transport import (afdc, atb, dunsky, manual, model_outputs, nrcan, regions, research, statcan,
+                                  tables, workbooks)
 from canoe_lake.transport.common import TransportSilverError
 
 
@@ -259,3 +259,21 @@ def test_greet_bank_must_match_its_manifest(tmp_path, monkeypatch):
             archive.writestr(f"bank/{name}", content)
     with pytest.raises(TransportSilverError, match="manifest"):
         model_outputs.read_greet(path)
+
+
+# --- Dunsky ---------------------------------------------------------------------------
+
+def test_dunsky_expands_spans(tmp_path):
+    html = ("<html><body>"
+            + "".join(f'<table id="{t}"><caption>Table {t}</caption><tr><td>x</td></tr></table>'
+                      for t in ("t12", "t19", "t21", "t430", "t31", "t38", "t44"))
+            + '<table id="t6"><caption>Table 6. Needs</caption><thead><tr><th>Scenario</th><th>2025</th></tr></thead>'
+              '<tr><td rowspan="2">Base</td><td>6,200</td></tr><tr><td>8.0%</td></tr></table></body></html>')
+    path = tmp_path / "report.html"
+    path.write_text(html, encoding="utf-8")
+    cells = dunsky.read_dunsky(path)["cells"]
+    t6 = cells[cells.table_id.eq("t6")].pivot(index="row", columns="column", values="text").values.tolist()
+    assert t6 == [["Scenario", "2025"], ["Base", "6,200"], ["Base", "8.0%"]]
+    values = cells[cells.table_id.eq("t6") & cells.column.eq(1)].set_index("row")
+    assert values.loc[1, "value"] == 6200.0 and values.loc[2, "value"] == 8.0
+    assert values.loc[2, "value_marker"] == "percent"
