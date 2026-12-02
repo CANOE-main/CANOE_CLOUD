@@ -4,7 +4,7 @@ they run anywhere, without the lake or canoe-transportation."""
 import pandas as pd
 import pytest
 
-from canoe_lake.transport import manual, regions, tables
+from canoe_lake.transport import manual, regions, tables, workbooks
 from canoe_lake.transport.common import TransportSilverError
 
 
@@ -103,3 +103,27 @@ def test_bea_deflator(tmp_path):
     path.write_text("observation_date,A191RD3A086NBEA_20240425\n2017-01-01,100.0\n2018-01-01,102.3\n")
     frame = tables.read_bea_deflator(path)
     assert frame.year.tolist() == [2017, 2018] and frame.deflator.tolist() == [100.0, 102.3]
+
+
+# --- Workbook ranges ------------------------------------------------------------------
+
+def test_eia_nems_reads_the_configured_range(tmp_path, monkeypatch):
+    from openpyxl import Workbook
+
+    spec = {"worksheet": "trnhdv", "source_range": "A1:B3", "age_header": "SCRAP(IAGE,ICLS)",
+            "class_columns": {"B": "Cls 3"}, "expected_ages": {"start": 1, "end": 2}, "unit": "fraction"}
+    monkeypatch.setattr(workbooks, "rules", lambda name: spec)
+    book = Workbook()
+    sheet = book.active
+    sheet.title = "trnhdv"
+    for row in (["SCRAP(IAGE,ICLS)", "Cls 3"], [1, 0.01], [2, 0.02]):
+        sheet.append(row)
+    path = tmp_path / "trnhdvx.xlsx"
+    book.save(path)
+    frame = workbooks.read_eia_nems(path)
+    assert frame.annual_scrappage_rate.tolist() == [0.01, 0.02]
+    assert frame.source_cell.tolist() == ["B2", "B3"]
+    sheet["A3"] = 3
+    book.save(path)
+    with pytest.raises(TransportSilverError, match="age coverage"):
+        workbooks.read_eia_nems(path)
