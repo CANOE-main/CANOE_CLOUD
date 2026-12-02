@@ -12,7 +12,7 @@ from canoe_lake.transport.common import TransportSilverError
 
 @pytest.mark.parametrize("label,code", [
     ("Ontario", "ON"), ("Newfoundland and Labrador ", "NLLAB"), ("Prince Edward Island", "PEI"),
-    ("British Columbia and the Territories", "BCT"), ("Canada", "CAN"), ("Yukon", "YT"), ("Nowhere", None),
+    ("British Columbia and the Territories", "BC"), ("Canada", "CAN"), ("Yukon", "YT"), ("Nowhere", None),
 ])
 def test_code_for_name(label, code):
     assert regions.code_for_name(label) == code
@@ -28,8 +28,15 @@ def test_province_in_label(label, code):
 
 
 def test_aggregates_are_flagged():
-    assert regions.is_aggregate(pd.Series(["CAN", "ATL", "BCT", "BC", "NLLAB"])).tolist() == [
-        True, True, True, False, False]
+    assert regions.is_aggregate(pd.Series(["CAN", "ATL", "BC", "NLLAB"])).tolist() == [True, True, False, False]
+
+
+def test_output_codes_are_canoe_codes_plus_the_agreed_extras():
+    # CANOEProvince.short() in CANOE's src/canoe/common/provinces.py
+    assert set(regions.CANOE_CODES) == {"AB", "BC", "MB", "NB", "NLLAB", "NS", "ON", "PEI", "QC", "SK"}
+    assert set(regions.OUTPUT_CODES) - set(regions.CANOE_CODES) == {"ATL", "YT", "NT", "NU", "CAN"}
+    for table in (regions.FROM_FULL_NAME, regions.FROM_POSTAL, regions.FROM_NRCAN_FILE, regions.FROM_STATCAN_NUMBER):
+        assert set(table.values()) <= set(regions.OUTPUT_CODES)
 
 
 # --- Manual parameters ----------------------------------------------------------------

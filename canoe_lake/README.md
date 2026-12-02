@@ -87,7 +87,7 @@ The transport silver transformers live in `canoe_lake/canoe_lake/transport/`, on
 
 Conventions:
 - Table names follow the source, as in the other sectors (for example `nrcan_ceud`, `statcan_23100308`).
-- A Canadian geography keeps the source's own label and adds `region_code` in CANOE's codes (AB, BC, MB, NB, NLLAB, NS, ON, PEI, QC, SK), plus YT, NT, NU and CAN. Composite regions are kept as published and never folded into a province: BCT is British Columbia plus the three territories, and ATL is NRCan's Atlantic total. `is_aggregate` is true for CAN, ATL and BCT, so summing every row of a table would double-count.
+- Regions are written only as codes listed in `regions.OUTPUT_CODES`: CANOE's province codes (AB, BC, MB, NB, NLLAB, NS, ON, PEI, QC, SK, from `CANOEProvince.short()`), ATL for NRCan's Atlantic total, and YT, NT, NU and CAN, which CANOE does not read but which are kept. Where a source label only names a province, silver keeps the code, not the long name. "British Columbia and the Territories" (NRCan's `bct` files, StatCan 20-10-0021) is written as BC, as canoe-transportation and CANOE treat it. `is_aggregate` is true for CAN and ATL, so summing every row of a table would double-count.
 - If a bronze file no longer has the structure its parser expects (a missing column, file or label), the transformer raises `TransportSilverError` instead of writing silver.
 
 Tests: `tests/test_transport_silver.py` runs each parser on small hand-made inputs. It needs nothing but this package.
