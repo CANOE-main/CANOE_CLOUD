@@ -5,11 +5,12 @@ import io
 import json
 import zipfile
 
+import numpy as np
 import pandas as pd
 import pytest
 
-from canoe_lake.transport import (afdc, atb, dunsky, manual, model_outputs, nrcan, ontario, regions, research,
-                                  statcan, tables, workbooks)
+from canoe_lake.transport import (afdc, atb, dunsky, epri, manual, model_outputs, nrcan, ontario, regions,
+                                  research, statcan, tables, workbooks)
 from canoe_lake.transport.common import TransportSilverError
 
 
@@ -306,3 +307,21 @@ def test_ontario_reads_nested_zip_and_skips_french(tmp_path):
     assert row.report_year == 2019 and not row.has_unparsed_number
     assert row.region_code == "ON"
     assert sorted(tables) == ["report_1", "report_2", "report_3", "report_4", "report_5", "report_a"]
+
+
+# --- EPRI -----------------------------------------------------------------------------
+
+def test_epri_extracts_every_measure(tmp_path):
+    (tmp_path / "transportation.html").write_text(
+        '<html><head><title>Transportation | US-REGEN Documentation</title>'
+        '<link rel="modulepreload" href="/assets/transportation.html-D61TmitO.js"></head></html>')
+    js = ('const a=1,p=[{tech:"bev",vintage:2020,car:100,suv:null}],w={measures:{car:{title:"Car",dataUnit:"$"},'
+          'suv:{title:"SUV",dataUnit:"$"}}},k=[{Field:"tech",Key:"bev",Name:"BEV"}];'
+          + "".join(f'x({{id:"chart{n}",caption:"Chart {n}",chartType:"line",dataSource:p,fieldSource:w,keySource:k,'
+                    f'dimensionField:"tech",categoryField:"vintage",valueField:"car"}});' for n in range(1, 5)))
+    (tmp_path / "transportation.html-D61TmitO.js").write_text(js)
+    frame = epri.read_epri(tmp_path)
+    assert len(frame) == 8
+    chart1 = frame[frame.chart_id.eq("chart1")].set_index("measure_key")
+    assert chart1.loc["car", "value"] == 100.0 and np.isnan(chart1.loc["suv", "value"])
+    assert chart1.loc["car", "technology"] == "BEV"

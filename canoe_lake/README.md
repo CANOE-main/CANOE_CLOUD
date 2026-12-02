@@ -117,3 +117,4 @@ Silver tables:
 | `ramp_profiles_nhts2022`, `ramp_profiles_tts2016`, `ramp_profiles_runs` | `ramp_profiles` | Minute-level RAMP-mobility charging (per strategy), mobility power and active drivers, and run metadata |
 | `dunsky_report_tables`, `dunsky_report_cells` | `dunsky` | Every table in the Dunsky report page, span-expanded, one row per cell |
 | `ontario_mto_report_1` to `_5`, `ontario_mto_report_a` | `ontario_mto` | Every Ontario vehicle population report for every edition in bronze, all vehicle classes |
+| `epri_regen` | `epri_regen` | Every chart on the US-REGEN v2025 transportation page, every vehicle type, in long form |
