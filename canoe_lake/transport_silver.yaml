@@ -113,3 +113,68 @@ hatch:
     observations_extended: 19579793_HATCH_national_1.5.csv
     growth_rates_original: 10056128_AllGrowthRates.csv
     growth_characteristics_extended: 19579793_HATCH_growth_characteristics.csv
+
+nrcan_ceud:
+  raw_excel_skiprows: 10
+  label_column_fallback_index: 1
+  drop_columns_if_present: ["Unnamed: 0"]
+  null_labels: ["nan", "n.a.", "na"]
+  remove_label_characters: "Â¹Â²Â³¹²³"
+  allowed_label_characters: "- /()|%"
+  drop_raw_series_pattern: "Shares|GHG"
+  group_header_value_rows:
+    7: ["Total Energy Use (PJ)"]
+  table_label_prefix_markers: [Activity, Energy Intensity, Energy Use by Energy Source]
+  # Table labels from transport's sources.yaml; the prefixes they add to raw_series match transport.
+  provincial_tables:
+    7: Off-Road
+    14: Passenger Air
+    15: Freight Air
+    17: Passenger Rail
+    18: Freight Rail
+    19: Marine Freight
+    20: Cars
+    21: Car Explanatory
+    28: School Buses
+    29: Urban Transit
+    30: Inter-City Buses
+    31: Bus Explanatory
+    32: Motorcycle
+    34: Passenger Light Trucks
+    35: Freight Light Trucks
+    36: [Medium Trucks, Heavy Trucks]
+    37: Truck Explanatory
+  national_tables:  # Canada (tran_ca_*) numbers its tables differently
+    20: Passenger Air
+    21: Freight Air
+    26: Passenger Rail
+    27: Freight Rail
+    28: Marine Freight
+
+nrcan_fcr:
+  encoding_candidates: [utf-8-sig, cp1252]
+  files:
+    battery_electric_2012_2026:
+      file: my2012-2026-battery-electric-vehicles.csv
+      required_columns: ['Model year', 'Make', 'Model', 'Vehicle class', 'Motor (kW)', 'Transmission', 'Fuel type', 'City (kWh/100 km)', 'Highway (kWh/100 km)', 'Combined (kWh/100 km)', 'City (Le/100 km)', 'Highway (Le/100 km)', 'Combined (Le/100 km)', 'Range (km)', 'CO2 emissions (g/km)', 'CO2 rating', 'Smog rating', 'Recharge time (h)']
+      required_non_null_columns: ['Model year', 'Make', 'Model', 'Vehicle class', 'Combined (kWh/100 km)']
+    plug_in_hybrid_2012_2026:
+      file: my2012-2026-plug-in-hybrid-electric-vehicles.csv
+      required_columns: ['Model year', 'Make', 'Model', 'Vehicle class', 'Motor (kW)', 'Engine size (L)', 'Cylinders', 'Transmission', 'Fuel type 1', 'Combined Le/100 km', 'Range 1 (km)', 'Recharge time (h)', 'Fuel type 2', 'City (L/100 km)', 'Highway (L/100 km)', 'Combined (L/100 km)', 'Range 2 (km)', 'CO2 emissions (g/km)', 'CO2 rating', 'Smog rating']
+      required_non_null_columns: ['Model year', 'Make', 'Model', 'Vehicle class', 'Combined Le/100 km', 'Combined (L/100 km)']
+    fuel_consumption_1995_2014:
+      file: my1995-2014-fuel-consumption-ratings-5-cycle.csv
+      required_columns: &ice ['Model year', 'Make', 'Model', 'Vehicle class', 'Engine size (L)', 'Cylinders', 'Transmission', 'Fuel type', 'City (L/100 km)', 'Highway (L/100 km)', 'Combined (L/100 km)', 'Combined (mpg)', 'CO2 emissions (g/km)', 'CO2 rating', 'Smog rating']
+      required_non_null_columns: &ice_nn ['Model year', 'Make', 'Model', 'Vehicle class', 'Combined (L/100 km)']
+    fuel_consumption_2015_2024:
+      file: my2015-2024-fuel-consumption-ratings.csv
+      required_columns: *ice
+      required_non_null_columns: *ice_nn
+    fuel_consumption_2025:
+      file: my2025-fuel-consumption-ratings.csv
+      required_columns: *ice
+      required_non_null_columns: *ice_nn
+    fuel_consumption_2026:
+      file: my2026-fuel-consumption-ratings.csv
+      required_columns: *ice
+      required_non_null_columns: *ice_nn
