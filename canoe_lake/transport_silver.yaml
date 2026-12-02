@@ -262,3 +262,19 @@ anl_bean:
 afdc:
   # Silver column <- AFDC field. A null level count is zero once the station and API totals reconcile.
   port_fields: {level_1_ports: ev_level1_evse_num, level_2_ports: ev_level2_evse_num, dc_fast_ports: ev_dc_fast_num}
+
+greet_vehicle_cycle:
+  root: greet_vehicle_cycle_results
+  tables:  # silver greet_vehicle_cycle_<key> <- result bank file
+    gases: vehicle_cycle_gases.csv
+    excluded_combined_co2: excluded_combined_co2.csv
+    cases: cases.csv
+
+ramp_profiles:
+  root: ramp_mobility
+  surveys: [NHTS2022, TTS2016]
+  strategies: [uncontrolled, day, night]
+  # silver column <- [file in results/<survey>/common/, native column]
+  common_profiles:
+    mobility_w: [Mobility Profiles.csv, Mobility Profile]   # temperature-adjusted battery-side power, W
+    active_drivers: [Usage.csv, Usage]                       # simultaneous active drivers
