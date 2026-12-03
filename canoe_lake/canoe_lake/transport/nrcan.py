@@ -15,8 +15,6 @@ import pandas as pd
 from canoe_lake.transport import regions
 from canoe_lake.transport.common import TransportSilverError, require_columns, rules
 
-CEUD_FILE = re.compile(r"^tran_(?P<region>[a-z]+)_e_(?P<table>\d+)\.xls$")
-
 
 def _clean_label(value: object, spec: dict) -> str | None:
     if value is None or (isinstance(value, float) and math.isnan(value)) or pd.isna(value):
@@ -123,13 +121,14 @@ def read_ceud(folder: Path) -> pd.DataFrame:
 
     ``nrcan_region`` keeps NRCan's own file code: ``bct`` rows are written as BC but cover
     British Columbia and the territories."""
+    ceud_file = re.compile(r"^tran_(?P<region>[a-z]+)_e_(?P<table>\d+)\.xls$")
     spec = rules("nrcan_ceud")
     frames = []
-    files = sorted(p for p in folder.iterdir() if CEUD_FILE.match(p.name))
+    files = sorted(p for p in folder.iterdir() if ceud_file.match(p.name))
     if not files:
         raise TransportSilverError(f"No CEUD tables in {folder}")
     for path in files:
-        match = CEUD_FILE.match(path.name)
+        match = ceud_file.match(path.name)
         nrcan_code, table_id = match["region"], int(match["table"])
         labels = spec["national_tables" if nrcan_code == "ca" else "provincial_tables"]
         if table_id not in labels:
