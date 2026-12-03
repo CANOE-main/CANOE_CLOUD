@@ -7,7 +7,7 @@ in the sibling modules; rules are in canoe_lake/transport_silver.yaml.
 from pathlib import Path
 
 from canoe_lake.silver import register_silver
-from canoe_lake.transport import manual, nrcan, research, tables, workbooks
+from canoe_lake.transport import manual, nrcan, research, statcan, tables, workbooks
 
 # --- Reviewed manual parameters (one bronze source per file) --------------------------
 
@@ -89,3 +89,30 @@ def transform_nrcan_ceud(bronze_path: Path):
 @register_silver("nrcan_fcr", bronze_source="nrcan_fcr")
 def transform_nrcan_fcr(bronze_path: Path):
     return nrcan.read_fuel_consumption_ratings(bronze_path)
+
+
+# --- StatCan --------------------------------------------------------------------------
+
+@register_silver("statcan_20100021", bronze_source="statcan_transport")
+def transform_statcan_20100021(bronze_path: Path):
+    return statcan.read_province_table(bronze_path, "20-10-0021-01")
+
+
+@register_silver("statcan_20100025", bronze_source="statcan_transport")
+def transform_statcan_20100025(bronze_path: Path):
+    return statcan.read_split_by_level(bronze_path, "20-10-0025-01", "statcan_20100025")
+
+
+@register_silver("statcan_23100142", bronze_source="statcan_transport")
+def transform_statcan_23100142(bronze_path: Path):
+    return statcan.read_table(bronze_path, "23-10-0142-01")
+
+
+@register_silver("statcan_23100308", bronze_source="statcan_transport")
+def transform_statcan_23100308(bronze_path: Path):
+    return statcan.read_province_table(bronze_path, "23-10-0308-01")
+
+
+@register_silver("statcan_34100254", bronze_source="statcan_transport")
+def transform_statcan_34100254(bronze_path: Path):
+    return statcan.read_province_table(bronze_path, "34-10-0254-01")
