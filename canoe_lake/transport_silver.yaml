@@ -193,3 +193,68 @@ statcan:
     "23-10-0142-01":
       freight: true  # GEO is the origin; a second column holds the destination
       required_columns: [REF_DATE, GEO, "Geography, destination of shipments", "Mode of transportation", "Commodity group", Characteristics, UOM, SCALAR_FACTOR, VALUE]
+
+atb:
+  vehicles_member: output/vehicles.csv
+  vmt_ldv_member: input/vmt_ldv.csv
+  vmt_mdhd_member: input/vmt_mdhd.csv
+  skip_members: [output/vehicles_fuels.csv]  # 258 MB join of vehicles.csv and fuels.csv
+  vehicles_required_columns: [year, scenario, vehicle_weight_category, vehicle_class, vehicle_powertrain, vehicle_detail, fuel_category, fuel2_category, metric, value, reference]
+  expected_trajectories: [Advanced, Conservative, Constant, Mid]
+  # Publisher-defined Conservative coverage for the three vocational exceptions.
+  trajectory_aliases:
+    - source_trajectory: Constant
+      trajectory: Conservative
+      vehicle_classes: [Class 7 Medium Vocational, Class 8 Refuse Heavy, Class 8 Vocational Heavy]
+  expected_tables:  # one silver table each, named atb_transport_<name>
+    - input_aviation_emissions
+    - input_blend_ratios
+    - input_charger_efficiency
+    - input_discount_rate
+    - input_distribution_and_taxes
+    - input_emissions
+    - input_emissions_h2_delivery
+    - input_emissions_h2_onroad
+    - input_emissions_h2_production
+    - input_fuel_prices
+    - input_inputs_fuels_prices_elec
+    - input_inputs_fuels_prices_h2
+    - input_inputs_vehicles
+    - input_jet_data
+    - input_lhv
+    - input_maintenance_ldv_baseline_repair_cost
+    - input_maintenance_ldv_class_multipliers
+    - input_maintenance_ldv_maintenance_cost
+    - input_maintenance_ldv_powertrain_multipliers
+    - input_maintenance_mdhd
+    - input_marine_emissions
+    - input_phev_uf_ldv
+    - input_phev_uf_mdhd
+    - input_vehicle_lifetime
+    - input_vmt_ldv
+    - input_vmt_mdhd
+    - output_atb_and_lit_redacted
+    - output_aviation
+    - output_fuels
+    - output_tea
+    - output_vehicles
+
+anl_bean:
+  workbook_member: "anl_autonomie_2022/ANL - ESD-2206 Report - BEAN Tool - MD HD Vehicle Techno-Economic Analysis.xlsm"
+  sheet: "TCO Assumpt."
+  range: "A33:H54"
+  header_row: 33
+  label_column: A
+  powertrain_column: B
+  vehicle_class_columns:
+    C: "LonghaulSleeper 8"
+    D: "BoxMedium 6"
+    E: "BoxMedium 4"
+    F: "DrayageDayCab 8"
+    G: "RegionalDayCab 8"
+    H: "TransitHeavy 8"
+  expected_powertrains: [Conv, SeriesPHEV, BEV, ParHEV, FCHEV, ISG, FCEV]
+  blocks:
+    maintenance_powertrain_multiplier: {rows: [34, 40], source_label: "Maintenance Powertain Multplier"}
+    coefficient_a: {rows: [41, 47], source_label: "Coef A"}
+    coefficient_b: {rows: [48, 54], source_label: "Coef B"}

@@ -7,7 +7,7 @@ import zipfile
 import pandas as pd
 import pytest
 
-from canoe_lake.transport import manual, nrcan, regions, research, statcan, tables, workbooks
+from canoe_lake.transport import atb, manual, nrcan, regions, research, statcan, tables, workbooks
 from canoe_lake.transport.common import TransportSilverError
 
 
@@ -194,3 +194,14 @@ def test_statcan_table_codes_regions_and_levels(tmp_path):
     assert below.geo_level.tolist() == ["census_subdivision", "metro_or_urban_area"]
     assert below.region_code.tolist() == ["ON", "ON"]
     assert top.scaled_value.tolist() == [5000.0, 2000.0]
+
+
+# --- ATB ------------------------------------------------------------------------------
+
+def test_atb_vmt_mdhd_is_unpivoted_by_age():
+    wide = pd.DataFrame({"vehicle_weight_category": ["Medium/Heavy Duty"], "vehicle_class": ["Class 8"],
+                         "notes": [""], "reference": ["x"], "0": [100.0], "1": [90.0]})
+    long = atb._vmt_mdhd(wide)
+    assert long.year_index.tolist() == [0, 1] and long.vmt_mi.tolist() == [100.0, 90.0]
+    with pytest.raises(TransportSilverError, match="contiguous"):
+        atb._vmt_mdhd(wide.rename(columns={"1": "2"}))
