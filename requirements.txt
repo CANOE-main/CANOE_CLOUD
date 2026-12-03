@@ -15,3 +15,4 @@ xmltodict
 python-dotenv
 pytest
 gdown
+pypdf>=6.14
