@@ -107,3 +107,5 @@ Silver tables:
 | `nhts_households`, `nhts_persons`, `nhts_trips`, `nhts_vehicles`, `nhts_long_distance` | `nhts` | Every column of the NHTS 2022 public-use tables |
 | `hatch_observations_original`, `hatch_observations_extended`, `hatch_growth_rates_original`, `hatch_growth_characteristics_extended` | `hatch` | HATCH observations in long form over each series' observed years, and the published growth estimates |
 | `eafo_norway` | `eafo` | Norway fleet, registrations and their shares by vehicle class and powertrain |
+| `nrcan_ceud` | `nrcan_ceud_transport` | Every CEUD transportation table (provinces, ATL and Canada) in long form; `nrcan_region` keeps NRCan's file code, so `bct` rows (written as BC) can be told apart |
+| `nrcan_fcr_*` | `nrcan_fcr` | Each Fuel Consumption Ratings file as published, with typed model years |

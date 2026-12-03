@@ -4,7 +4,7 @@ they run anywhere, without the lake or canoe-transportation."""
 import pandas as pd
 import pytest
 
-from canoe_lake.transport import manual, regions, research, tables, workbooks
+from canoe_lake.transport import manual, nrcan, regions, research, tables, workbooks
 from canoe_lake.transport.common import TransportSilverError
 
 
@@ -145,3 +145,25 @@ def test_eafo_long_form(tmp_path):
     assert frame.loc[frame.year.eq(2026), "complete_year"].eq(False).all()
     with pytest.raises(TransportSilverError, match="dated bronze folder"):
         research.read_eafo(tmp_path)
+
+
+# --- NRCan CEUD -----------------------------------------------------------------------
+
+def test_ceud_table_long_form_with_group_headers():
+    raw = pd.DataFrame({
+        "Unnamed: 0": [None] * 6,
+        "Unnamed: 1": ["Energy Use by Energy Source (PJ)", "Gasoline", "Diesel¹", "GHG Emissions", None,
+                       "Cars Activity"],  # a blank label row ends the group
+        "2000": [None, 1.5, 2.0, 9.0, None, 3.0],
+        "2001": [None, 1.6, "n.a.", 9.1, None, 3.1],
+    })
+    spec = {"label_column_fallback_index": 1, "drop_columns_if_present": ["Unnamed: 0"],
+            "null_labels": ["nan", "n.a.", "na"], "remove_label_characters": "¹²³",
+            "allowed_label_characters": "- /()|%", "drop_raw_series_pattern": "Shares|GHG",
+            "group_header_value_rows": {}, "table_label_prefix_markers": ["Activity", "Energy Use by Energy Source"]}
+    long = nrcan.normalize_ceud_table(raw, table_id=20, table_label="Cars", spec=spec)
+    series = long.drop_duplicates("raw_series")["raw_series"].tolist()
+    assert series == ["Cars|Energy Use by Energy Source (PJ)|Gasoline", "Cars|Energy Use by Energy Source (PJ)|Diesel",
+                      "Cars|Cars Activity"]
+    assert len(long) == 5  # the "n.a." cell is dropped
+    assert long.loc[long.raw_series.str.endswith("Gasoline"), "unit"].iloc[0] == "PJ"
