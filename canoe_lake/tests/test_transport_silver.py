@@ -4,7 +4,7 @@ they run anywhere, without the lake or canoe-transportation."""
 import pandas as pd
 import pytest
 
-from canoe_lake.transport import manual, regions, tables, workbooks
+from canoe_lake.transport import manual, regions, research, tables, workbooks
 from canoe_lake.transport.common import TransportSilverError
 
 
@@ -127,3 +127,21 @@ def test_eia_nems_reads_the_configured_range(tmp_path, monkeypatch):
     book.save(path)
     with pytest.raises(TransportSilverError, match="age coverage"):
         workbooks.read_eia_nems(path)
+
+
+# --- Research evidence ----------------------------------------------------------------
+
+def test_eafo_long_form(tmp_path):
+    folder = tmp_path / "2026-11-27" / "eafo"  # silver reads the snapshot year from the bronze date
+    folder.mkdir(parents=True)
+    for suffix in ("m1", "n1", "n2_n3"):
+        for stem in ("fleet_{}_total_number", "af_percentage_total_fleet_{}", "new_registrations_{}",
+                     "market_share_new_registrations_{}"):
+            (folder / (stem.format(suffix) + ".csv")).write_text(
+                "YEAR,BEV,PHEV,H2,LPG,CNG,LNG\n2025,10,5,,,1,\n2026,12,6,,,1,\n")
+    frame = research.read_eafo(folder)
+    assert len(frame) == 3 * 4 * 6 * 2
+    assert set(frame.unit) == {"percent", "vehicles"}
+    assert frame.loc[frame.year.eq(2026), "complete_year"].eq(False).all()
+    with pytest.raises(TransportSilverError, match="dated bronze folder"):
+        research.read_eafo(tmp_path)

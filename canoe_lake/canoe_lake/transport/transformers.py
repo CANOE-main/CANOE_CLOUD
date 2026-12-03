@@ -7,7 +7,7 @@ in the sibling modules; rules are in canoe_lake/transport_silver.yaml.
 from pathlib import Path
 
 from canoe_lake.silver import register_silver
-from canoe_lake.transport import manual, tables, workbooks
+from canoe_lake.transport import manual, research, tables, workbooks
 
 # --- Reviewed manual parameters (one bronze source per file) --------------------------
 
@@ -65,3 +65,15 @@ def transform_eia_nems(bronze_path: Path):
 @register_silver("nhts", bronze_source="nhts")
 def transform_nhts(bronze_path: Path):
     return workbooks.read_nhts(bronze_path)
+
+
+# --- Technology-growth research evidence ----------------------------------------------
+
+@register_silver("hatch", bronze_source="hatch")
+def transform_hatch(bronze_path: Path):
+    return research.read_hatch(bronze_path)
+
+
+@register_silver("eafo_norway", bronze_source="eafo")
+def transform_eafo(bronze_path: Path):
+    return research.read_eafo(bronze_path)
