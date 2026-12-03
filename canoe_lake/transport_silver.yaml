@@ -258,3 +258,7 @@ anl_bean:
     maintenance_powertrain_multiplier: {rows: [34, 40], source_label: "Maintenance Powertain Multplier"}
     coefficient_a: {rows: [41, 47], source_label: "Coef A"}
     coefficient_b: {rows: [48, 54], source_label: "Coef B"}
+
+afdc:
+  # Silver column <- AFDC field. A null level count is zero once the station and API totals reconcile.
+  port_fields: {level_1_ports: ev_level1_evse_num, level_2_ports: ev_level2_evse_num, dc_fast_ports: ev_dc_fast_num}

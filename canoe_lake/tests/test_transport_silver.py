@@ -2,12 +2,13 @@
 they run anywhere, without the lake or canoe-transportation."""
 
 import io
+import json
 import zipfile
 
 import pandas as pd
 import pytest
 
-from canoe_lake.transport import atb, manual, nrcan, regions, research, statcan, tables, workbooks
+from canoe_lake.transport import afdc, atb, manual, nrcan, regions, research, statcan, tables, workbooks
 from canoe_lake.transport.common import TransportSilverError
 
 
@@ -205,3 +206,25 @@ def test_atb_vmt_mdhd_is_unpivoted_by_age():
     assert long.year_index.tolist() == [0, 1] and long.vmt_mi.tolist() == [100.0, 90.0]
     with pytest.raises(TransportSilverError, match="contiguous"):
         atb._vmt_mdhd(wide.rename(columns={"1": "2"}))
+
+
+# --- AFDC -----------------------------------------------------------------------------
+
+def _station(station_id, state, l2, dc):
+    return {"id": station_id, "country": "CA", "fuel_type_code": "ELEC", "status_code": "E", "access_code": "public",
+            "state": state, "maximum_vehicle_class": None, "ev_other_evse": None, "ev_level1_evse_num": None,
+            "ev_level2_evse_num": l2, "ev_dc_fast_num": dc, "ev_connector_types": ["J1772"]}
+
+
+def test_afdc_reconciles_ports(tmp_path):
+    payload = {"total_results": 2, "warnings": [], "fuel_stations": [_station(2, "NL", 2, None), _station(1, "ON", 1, 3)],
+               "station_counts": {"fuels": {"ELEC": {"total": 6, "stations": {"total": 2}}}}}
+    (tmp_path / "canada_public_2025-12-31.json").write_text(json.dumps(payload))
+    table = afdc.read_afdc(tmp_path)["public_2025_12_31"]
+    assert table.station_id.tolist() == [1, 2]
+    assert table.region_code.tolist() == ["ON", "NLLAB"]
+    assert table.charging_ports.tolist() == [4, 2]
+    payload["station_counts"]["fuels"]["ELEC"]["total"] = 7
+    (tmp_path / "canada_public_2025-12-31.json").write_text(json.dumps(payload))
+    with pytest.raises(TransportSilverError, match="reconcile"):
+        afdc.read_afdc(tmp_path)
