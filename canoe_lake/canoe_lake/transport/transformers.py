@@ -7,7 +7,8 @@ in the sibling modules; rules are in canoe_lake/transport_silver.yaml.
 from pathlib import Path
 
 from canoe_lake.silver import register_silver
-from canoe_lake.transport import afdc, atb, manual, model_outputs, nrcan, research, statcan, tables, workbooks
+from canoe_lake.transport import (afdc, atb, dunsky, manual, model_outputs, nrcan, research, statcan, tables,
+                                  workbooks)
 
 # --- Reviewed manual parameters (one bronze source per file) --------------------------
 
@@ -147,3 +148,10 @@ def transform_greet_vehicle_cycle(bronze_path: Path):
 @register_silver("ramp_profiles", bronze_source="ramp_profiles")
 def transform_ramp_profiles(bronze_path: Path):
     return model_outputs.read_ramp(bronze_path)
+
+
+# --- Dunsky ---------------------------------------------------------------------------
+
+@register_silver("dunsky_report", bronze_source="dunsky")
+def transform_dunsky(bronze_path: Path):
+    return dunsky.read_dunsky(bronze_path)
