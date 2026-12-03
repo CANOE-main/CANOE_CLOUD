@@ -7,7 +7,7 @@ in the sibling modules; rules are in canoe_lake/transport_silver.yaml.
 from pathlib import Path
 
 from canoe_lake.silver import register_silver
-from canoe_lake.transport import manual, tables
+from canoe_lake.transport import manual, tables, workbooks
 
 # --- Reviewed manual parameters (one bronze source per file) --------------------------
 
@@ -48,3 +48,20 @@ def transform_gcam(bronze_path: Path):
 @register_silver("izev_incentives", bronze_source="izev")
 def transform_izev(bronze_path: Path):
     return tables.read_izev(bronze_path)
+
+
+# --- Workbook ranges and survey tables ------------------------------------------------
+
+@register_silver("nhtsa_cafe_survival", bronze_source="nhtsa_cafe")
+def transform_nhtsa_cafe(bronze_path: Path):
+    return workbooks.read_nhtsa_cafe(bronze_path)
+
+
+@register_silver("eia_nems_scrappage", bronze_source="eia_nems")
+def transform_eia_nems(bronze_path: Path):
+    return workbooks.read_eia_nems(bronze_path)
+
+
+@register_silver("nhts", bronze_source="nhts")
+def transform_nhts(bronze_path: Path):
+    return workbooks.read_nhts(bronze_path)

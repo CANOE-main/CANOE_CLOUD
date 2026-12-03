@@ -43,6 +43,13 @@ def require_files(folder: Path, names, context: str) -> None:
         raise TransportSilverError(f"{context} is missing files {missing} in {folder}")
 
 
+def worksheet(workbook, name: str, context: str):
+    """A named worksheet, or a clear error listing the sheets that do exist."""
+    if name not in workbook.sheetnames:
+        raise TransportSilverError(f"{context} is missing worksheet {name!r}; it has {workbook.sheetnames}")
+    return workbook[name]
+
+
 def numeric(value: object, *, context: str, minimum: float | None = None,
             maximum: float | None = None) -> float:
     try:

@@ -67,3 +67,34 @@ gcam:
 fueleconomy:
   archive_member: vehicles.csv
   required_columns: [year, make, model, VClass, id, mfrCode, engId, atvType, fuelType1, fuelType2, range, rangeA, phevBlended]
+
+nhtsa_cafe:
+  workbook_member: parameters_ref.xlsx
+  worksheet: "Vehicle Age Data"
+  source_range: "A3:E45"
+  title_headers: {A3: "Vehicle Age", B3: "Survival Rates"}
+  class_header_row: 4
+  spacer_row: 5
+  data_start_row: 6
+  age_column: A
+  class_columns: {B: Cars, C: Vans/SUVs, D: Pickups, E: "2b/3 Trucks"}
+  expected_ages: {start: 0, end: 39}
+  unit: dimensionless
+
+eia_nems:
+  worksheet: trnhdv
+  # Historical national conditional rates; this table is marked unused upstream.
+  source_range: "A86:D120"
+  age_header: "SCRAP(IAGE,ICLS)"
+  class_columns: {B: "Cls 3", C: "Cls 4-6", D: "Cls 7-8"}
+  expected_ages: {start: 1, end: 34}
+  unit: annual scrappage-rate fraction
+
+nhts:
+  archive: csv.zip
+  tables:
+    households: {member: hhv2pub.csv, keys: [HOUSEID]}
+    persons: {member: perv2pub.csv, keys: [HOUSEID, PERSONID]}
+    trips: {member: tripv2pub.csv, keys: [HOUSEID, PERSONID, TRIPID]}
+    vehicles: {member: vehv2pub.csv, keys: [HOUSEID, VEHID]}
+    long_distance: {member: ldtv2pub.csv, keys: [HOUSEID, PERSONID]}

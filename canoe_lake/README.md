@@ -102,3 +102,6 @@ Silver tables:
 | `epa_omega_baseline` | `epa_omega` | The registered OMEGA plug-in baseline extract, with typed row ids and sales |
 | `gcam_ucd_transport` | `gcam` | The whole GCAM UCD transport table in long form (transport uses Canadian motorcycles only) |
 | `izev_incentives` | `izev` | Every iZEV incentive record from all fiscal-year files, with recipient and dealership region codes |
+| `nhtsa_cafe_survival` | `nhtsa_cafe` | NHTSA CAFE LDV survival rates by age and class |
+| `eia_nems_scrappage` | `eia_nems` | EIA NEMS heavy-truck scrappage rates by age and class |
+| `nhts_households`, `nhts_persons`, `nhts_trips`, `nhts_vehicles`, `nhts_long_distance` | `nhts` | Every column of the NHTS 2022 public-use tables |
