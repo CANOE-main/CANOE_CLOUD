@@ -7,7 +7,7 @@ in the sibling modules; rules are in canoe_lake/transport_silver.yaml.
 from pathlib import Path
 
 from canoe_lake.silver import register_silver
-from canoe_lake.transport import manual
+from canoe_lake.transport import manual, tables
 
 # --- Reviewed manual parameters (one bronze source per file) --------------------------
 
@@ -21,3 +21,30 @@ for _source in (
 ):
     register_silver(_source, bronze_source=_source)(
         lambda bronze_path, _source=_source: manual.read_manual(Path(bronze_path), _source))
+
+
+# --- Plain tables ---------------------------------------------------------------------
+
+@register_silver("bea_deflator", bronze_source="bea_deflator")
+def transform_bea_deflator(bronze_path: Path):
+    return tables.read_bea_deflator(bronze_path)
+
+
+@register_silver("fueleconomy_vehicles", bronze_source="fueleconomy")
+def transform_fueleconomy(bronze_path: Path):
+    return tables.read_fueleconomy(bronze_path)
+
+
+@register_silver("epa_omega_baseline", bronze_source="epa_omega")
+def transform_epa_omega(bronze_path: Path):
+    return tables.read_epa_omega(bronze_path)
+
+
+@register_silver("gcam_ucd_transport", bronze_source="gcam")
+def transform_gcam(bronze_path: Path):
+    return tables.read_gcam(bronze_path)
+
+
+@register_silver("izev_incentives", bronze_source="izev")
+def transform_izev(bronze_path: Path):
+    return tables.read_izev(bronze_path)

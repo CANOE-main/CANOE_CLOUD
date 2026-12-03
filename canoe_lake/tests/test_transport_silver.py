@@ -4,7 +4,7 @@ they run anywhere, without the lake or canoe-transportation."""
 import pandas as pd
 import pytest
 
-from canoe_lake.transport import manual, regions
+from canoe_lake.transport import manual, regions, tables
 from canoe_lake.transport.common import TransportSilverError
 
 
@@ -57,3 +57,49 @@ def test_manual_file_rejects_changed_columns(tmp_path):
     path.write_text("category,sub_category,parameter,value\nrail,all,x,1\n")
     with pytest.raises(TransportSilverError, match="columns"):
         manual.read_manual(path, "transport_manual_cost_variable")
+
+
+# --- Plain tables ---------------------------------------------------------------------
+
+IZEV_COLUMNS = ["Incentive Request Date", "Month and Year", "Government of Canada Fiscal Year (FY)", "Calendar Year",
+                "Dealership Province/Territory", "Dealership Postal Code", "Purchase or Lease", "Vehicle Year",
+                "Vehicle Make", "Vehicle Model", "Vehicle Make and Model",
+                "Battery, Plug-in Hybrid, or Fuel Cell EV (BEV, PHEV or FCEV)",
+                "BEV/PHEV/FCEV - Battery ≥ 15kWh or electric range ≥ 50km",
+                "Battery/Electric Range Criteria Pre/Since 2022-04-25", "Eligible Incentive Amount (in dollars)",
+                "Individual or Organization (Recipient)", "Recipient Province/Territory", "Country"]
+
+
+def test_izev_keeps_repeats_drops_blank_rows_and_codes_provinces(tmp_path):
+    row = ["2024-04-01", "April 2024", "2024-25", "2024", "Prince Edward Island", "C1A 1A1", "Purchase", "2024",
+           "Tesla", "Model 3", "Tesla Model 3", "BEV", "YES", "BEV", "5,000", "Individual",
+           "Newfoundland and Labrador", "Canada"]
+    lines = [",".join(f'"{v}"' for v in IZEV_COLUMNS), ",".join(f'"{v}"' for v in row),
+             ",".join(f'"{v}"' for v in row), "," * (len(row) - 1)]
+    (tmp_path / "izev-webstats_fy-2024-25.csv").write_text("\n".join(lines) + "\n", encoding="utf-8-sig")
+    frame = tables.read_izev(tmp_path)
+    assert len(frame) == 2
+    assert frame["recipient_region_code"].tolist() == ["NLLAB", "NLLAB"]
+    assert frame["dealership_region_code"].tolist() == ["PEI", "PEI"]
+    assert frame["source_row"].tolist() == [2, 3]
+
+
+def test_gcam_keeps_identical_repeats_and_rejects_conflicts(tmp_path):
+    header = "UCD_region,UCD_sector,mode,size.class,UCD_technology,UCD_fuel,variable,unit," + ",".join(
+        str(y) for y in range(2005, 2101, 5))
+    row = "Japan,Passenger,LDV_4W,All,All,All,speed,km/hr," + ",".join(["47"] * 20)
+    comments = "# a\n# b\n# c\n# d\n# ----------\n"
+    path = tmp_path / "ucd.csv"
+    path.write_text(comments + header + "\n" + row + "\n" + row + "\n")
+    long = tables.read_gcam(path)
+    assert len(long) == 40 and long.source_row.unique().tolist() == [7, 8]
+    path.write_text(comments + header + "\n" + row + "\n" + row.replace(",47", ",48", 1) + "\n")
+    with pytest.raises(TransportSilverError, match="conflicting"):
+        tables.read_gcam(path)
+
+
+def test_bea_deflator(tmp_path):
+    path = tmp_path / "bea.csv"
+    path.write_text("observation_date,A191RD3A086NBEA_20240425\n2017-01-01,100.0\n2018-01-01,102.3\n")
+    frame = tables.read_bea_deflator(path)
+    assert frame.year.tolist() == [2017, 2018] and frame.deflator.tolist() == [100.0, 102.3]

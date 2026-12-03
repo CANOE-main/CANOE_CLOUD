@@ -33,3 +33,37 @@ manual:
     columns: [category, sub_category, units, speed, load, hours, c2a, notes]
     unique_key: [category, sub_category]
     float_columns: [speed, load, hours, c2a]
+
+izev:
+  file_glob: "izev-webstats_*.csv"
+  powertrain_column: "Battery, Plug-in Hybrid, or Fuel Cell EV (BEV, PHEV or FCEV)"
+  required_columns:
+    - "Incentive Request Date"
+    - "Month and Year"
+    - "Government of Canada Fiscal Year (FY)"
+    - "Calendar Year"
+    - "Dealership Province/Territory"
+    - "Dealership Postal Code"
+    - "Purchase or Lease"
+    - "Vehicle Year"
+    - "Vehicle Make"
+    - "Vehicle Model"
+    - "Vehicle Make and Model"
+    - "Battery, Plug-in Hybrid, or Fuel Cell EV (BEV, PHEV or FCEV)"
+    - "BEV/PHEV/FCEV - Battery ≥ 15kWh or electric range ≥ 50km"
+    - "Battery/Electric Range Criteria Pre/Since 2022-04-25"
+    - "Eligible Incentive Amount (in dollars)"
+    - "Individual or Organization (Recipient)"
+    - "Recipient Province/Territory"
+    - "Country"
+
+epa_omega:
+  columns: [source_row_id, manufacturer_id, vehicle_name, model_year, context_size_class, reg_class_id, powertrain_type, onroad_charge_depleting_range_mi, battery_kwh, sales]
+
+gcam:
+  id_columns: [UCD_region, UCD_sector, mode, size.class, UCD_technology, UCD_fuel, variable, unit]
+  expected_years: [2005, 2010, 2015, 2020, 2025, 2030, 2035, 2040, 2045, 2050, 2055, 2060, 2065, 2070, 2075, 2080, 2085, 2090, 2095, 2100]
+
+fueleconomy:
+  archive_member: vehicles.csv
+  required_columns: [year, make, model, VClass, id, mfrCode, engId, atvType, fuelType1, fuelType2, range, rangeA, phevBlended]
