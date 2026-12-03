@@ -282,3 +282,21 @@ ramp_profiles:
 dunsky:
   # Tables transport reads; all other report tables are kept too.
   required_tables: [t6, t12, t19, t21, t430, t31, t38, t44]
+
+ontario_mto:
+  expected_reports: ["1", "2", "3", "4", "5", "A"]
+  report_aliases: {"6": "A"}  # 2014 calls Report A "Report 6"
+  text_columns:  # every other column is a count or a number
+    "1": [VEHICLE_CLASS, PLATE_CLASS, VEH_DCL, REG_DCL, VAL_DCL]
+    "2": [VEHICLE_CLASS]
+    "3": [COUNTY, VEHICLE_CLASS]
+    "4": [WEIGHT_CLASS]
+    "5": [VEHICLE_CLASS, DESCRIPTOR, VALUE]
+    "A": [VEHICLE_CLASS, MAKE, MODEL]
+  required_columns:
+    "1": [VEHICLE_CLASS, PLATE_CLASS, FIT_ACTIVE, TOTAL]
+    "2": [VEHICLE_CLASS, FIT_ACTIVE, TOTAL]
+    "3": [COUNTY, VEHICLE_CLASS, FIT_ACTIVE, TOTAL]
+    "4": [WEIGHT_CLASS, KG_FROM, KG_TO, FIT_ACTIVE, TOTAL]
+    "5": [VEHICLE_CLASS, DESCRIPTOR, VALUE, FIT_ACTIVE, TOTAL]
+    "A": [VEHICLE_CLASS, MAKE, MODEL, MODEL_YEAR, FIT_ACTIVE, FIT_INACTIVE, UNFIT, WRECKED, OUT_OF_PROV, SOLD, SUSPENDED, TEMPORARY, TOTAL]

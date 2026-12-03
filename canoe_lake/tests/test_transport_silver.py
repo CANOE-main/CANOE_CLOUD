@@ -8,8 +8,8 @@ import zipfile
 import pandas as pd
 import pytest
 
-from canoe_lake.transport import (afdc, atb, dunsky, manual, model_outputs, nrcan, regions, research, statcan,
-                                  tables, workbooks)
+from canoe_lake.transport import (afdc, atb, dunsky, manual, model_outputs, nrcan, ontario, regions, research,
+                                  statcan, tables, workbooks)
 from canoe_lake.transport.common import TransportSilverError
 
 
@@ -277,3 +277,32 @@ def test_dunsky_expands_spans(tmp_path):
     values = cells[cells.table_id.eq("t6") & cells.column.eq(1)].set_index("row")
     assert values.loc[1, "value"] == 6200.0 and values.loc[2, "value"] == 8.0
     assert values.loc[2, "value_marker"] == "percent"
+
+
+# --- Ontario MTO ----------------------------------------------------------------------
+
+def test_ontario_reads_nested_zip_and_skips_french(tmp_path):
+    header = "VEHICLE_CLASS\tMAKE\tMODEL\tMODEL-YEAR\tFIT-ACTIVE\tFIT-INACTIVE\tUNFIT\tWRECKED\tOUT-OF-PROV\tSOLD\t" \
+             "SUSPENDED\tTEMPORARY\tTOTAL\n"
+    report_a = header + "passenger\tACUR\tARL\t2012\t11\t4\t1\t0\t1\t0\t0\t0\t17\n"
+    others = {
+        "1": "VEHICLE_CLASS\tPLATE-CLASS\tFIT-ACTIVE\tTOTAL\nPASSENGER\tX\t1\t1\n",
+        "2": "VEHICLE_CLASS\tFIT-ACTIVE\tTOTAL\nPASSENGER\t1\t1\n",
+        "3": "COUNTY\tVEHICLE_CLASS\tFIT-ACTIVE\tTOTAL\nOTTAWA\tPASSENGER\t1\t1\n",
+        "4": "WEIGHT_CLASS\tKG_FROM\tKG_TO\tFIT-ACTIVE\tTOTAL\nCOMMERCIAL\t0\t3000\t5\t5\n",
+        "5": "VEHICLE_CLASS\tDESCRIPTOR\tVALUE\tFIT-ACTIVE\tTOTAL\nBUS\tYEAR\t2020\t3\t3\n",
+    }
+    inner = io.BytesIO()
+    with zipfile.ZipFile(inner, "w") as archive:
+        archive.writestr("2019_Reg_Veh_ReportA_Class&Make&Model&Year.TXT", report_a)
+        archive.writestr("2019_Reg_Veh_ReportA_Class&Make&Model&Year - FR.txt", "VÉHICULE\n")
+        for number, text in others.items():
+            archive.writestr(f"2019_Reg_Veh_Report{number}_x.TXT", text)
+    with zipfile.ZipFile(tmp_path / "2019_vehicle_population_data.zip", "w") as outer:
+        outer.writestr("VPS.zip", inner.getvalue())
+    tables = ontario.read_ontario(tmp_path)
+    row = tables["report_a"].iloc[0]
+    assert row.VEHICLE_CLASS == "PASSENGER" and row.MODEL_YEAR == 2012 and row.FIT_ACTIVE == 11
+    assert row.report_year == 2019 and not row.has_unparsed_number
+    assert row.region_code == "ON"
+    assert sorted(tables) == ["report_1", "report_2", "report_3", "report_4", "report_5", "report_a"]
