@@ -8,7 +8,8 @@ import zipfile
 import pandas as pd
 import pytest
 
-from canoe_lake.transport import afdc, atb, manual, nrcan, regions, research, statcan, tables, workbooks
+from canoe_lake.transport import (afdc, atb, manual, model_outputs, nrcan, regions, research, statcan, tables,
+                                  workbooks)
 from canoe_lake.transport.common import TransportSilverError
 
 
@@ -228,3 +229,33 @@ def test_afdc_reconciles_ports(tmp_path):
     (tmp_path / "canada_public_2025-12-31.json").write_text(json.dumps(payload))
     with pytest.raises(TransportSilverError, match="reconcile"):
         afdc.read_afdc(tmp_path)
+
+
+# --- Registered model outputs ---------------------------------------------------------
+
+def test_greet_bank_must_match_its_manifest(tmp_path, monkeypatch):
+    import hashlib
+
+    monkeypatch.setattr(model_outputs, "rules", lambda name: {
+        "root": "bank", "tables": {"gases": "gases.csv", "excluded_combined_co2": "excluded.csv", "cases": "cases.csv"}})
+    files = {
+        "gases.csv": b"family,powertrain,phev_range_miles,bev_range_miles,source_value\r\n"
+                     b"ldv,bev,35,150,2.5\r\nldv,icev,35,150,1.0\r\n",
+        "excluded.csv": b"source_value\r\n1.0\r\n",
+        "cases.csv": b"case_id\r\n0\r\n",
+    }
+    manifest = {"files": {name: hashlib.sha256(content).hexdigest() for name, content in files.items()}}
+    path = tmp_path / "bank.zip"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("bank/manifest.json", json.dumps(manifest))
+        for name, content in files.items():  # stored with LF line endings, as a checkout might
+            archive.writestr(f"bank/{name}", content.replace(b"\r\n", b"\n"))
+    gases = model_outputs.read_greet(path)["gases"]
+    assert gases.range_miles.tolist() == [150, 0]
+    manifest["files"]["cases.csv"] = "0" * 64
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("bank/manifest.json", json.dumps(manifest))
+        for name, content in files.items():
+            archive.writestr(f"bank/{name}", content)
+    with pytest.raises(TransportSilverError, match="manifest"):
+        model_outputs.read_greet(path)

@@ -113,3 +113,5 @@ Silver tables:
 | `atb_transport_*` | `atb_transport` | Every table in the 2024 ATB archive except the 258 MB `vehicles_fuels.csv` join |
 | `anl_bean_coefficients` | `anl_autonomie` | BEAN MD/HD maintenance coefficients |
 | `afdc_stations_*` | `afdc` | One table per AFDC snapshot, every station field, with reconciled EVSE port counts |
+| `greet_vehicle_cycle_*` | `greet_vehicle_cycle` | The registered GREET result bank (gases, combined-CO2 exclusions, cases), checked against its manifest |
+| `ramp_profiles_nhts2022`, `ramp_profiles_tts2016`, `ramp_profiles_runs` | `ramp_profiles` | Minute-level RAMP-mobility charging (per strategy), mobility power and active drivers, and run metadata |
