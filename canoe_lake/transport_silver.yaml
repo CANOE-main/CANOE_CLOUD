@@ -300,3 +300,10 @@ ontario_mto:
     "4": [WEIGHT_CLASS, KG_FROM, KG_TO, FIT_ACTIVE, TOTAL]
     "5": [VEHICLE_CLASS, DESCRIPTOR, VALUE, FIT_ACTIVE, TOTAL]
     "A": [VEHICLE_CLASS, MAKE, MODEL, MODEL_YEAR, FIT_ACTIVE, FIT_INACTIVE, UNFIT, WRECKED, OUT_OF_PROV, SOLD, SUSPENDED, TEMPORARY, TOTAL]
+
+epri_regen:
+  page_file: transportation.html
+  page_title: "Transportation | US-REGEN Documentation"
+  payload_file: transportation.html-D61TmitO.js
+  payload_href: "/assets/transportation.html-D61TmitO.js"
+  expected_charts: [chart1, chart2, chart3, chart4]
