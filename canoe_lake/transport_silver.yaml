@@ -1,0 +1,35 @@
+# Parsing rules for the transport silver transformers (canoe_lake/canoe_lake/transport/).
+# Most values are copied from canoe-transportation's config/parameters/source_normalization.yaml
+# and config/sources.yaml at 01735f1, so silver parses each file the way transport does.
+# Selections that transport makes for one scenario (regions, years) are NOT applied here:
+# silver keeps the whole source.
+
+manual:
+  transport_manual_chargers:
+    columns: [category, sub_category, parameter, unit, currency_year, period, value, notes, "source -> data_source"]
+    unique_key: [category, sub_category, parameter, period]
+    float_columns: [value]
+    integer_columns: [currency_year]
+  transport_manual_cost_invest:
+    columns: [category, sub_category, parameter, unit, currency_year, period, value, notes, "source -> data_source"]
+    unique_key: [category, sub_category, parameter, period]
+    float_columns: [value]
+    integer_columns: [currency_year]
+  transport_manual_cost_variable:
+    columns: [category, sub_category, parameter, value, notes, "source -> data_source"]
+    unique_key: [category, sub_category, parameter]
+    float_columns: [value]
+  transport_manual_efficiency:
+    columns: [category, sub_category, parameter, period, value, notes, "source -> data_source"]
+    unique_key: [category, sub_category, parameter, period]
+    float_columns: [value]
+  transport_manual_lifetimes:
+    columns: [category, sub_category, lifetime, notes, "source -> data_source", "data_year -> dq_time", dq_cred, dq_struc, dq_time, dq_geog, dq_tech]
+    unique_key: [category, sub_category]
+    float_columns: [lifetime]
+    integer_columns: ["data_year -> dq_time", dq_cred, dq_struc, dq_time, dq_geog, dq_tech]
+  transport_manual_capacity_to_activity:
+    # Transport's internal assumption (no external citation). speed, load and hours explain c2a.
+    columns: [category, sub_category, units, speed, load, hours, c2a, notes]
+    unique_key: [category, sub_category]
+    float_columns: [speed, load, hours, c2a]

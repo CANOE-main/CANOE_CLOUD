@@ -379,3 +379,6 @@ def transform_weather_maps(bronze_path: Path) -> dict:
         
     return results
 
+
+# Transport sector silver tables live in canoe_lake/transport/.
+import canoe_lake.transport.transformers  # noqa: E402,F401

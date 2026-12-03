@@ -48,7 +48,7 @@ canoe-lake silver build atb
 - `migrations/01_initial.sql`: The primary schema definition for the Data Lake DuckDB Catalog.
 
 ## Transportation sector sources (bronze)
-These ingestors download the raw files that canoe-transportation uses (see its `config/sources.yaml`). There are no silver transforms for them yet. URLs and pinned checksums live in `config.yaml`. If a download does not match its pinned sha256, md5 or byte count, the ingest fails and nothing is catalogued.
+These ingestors download the raw files that canoe-transportation uses (see its `config/sources.yaml`). Their silver tables are described in the next section. URLs and pinned checksums live in `config.yaml`. If a download does not match its pinned sha256, md5 or byte count, the ingest fails and nothing is catalogued.
 
 | Code | Publisher and dataset |
 |---|---|
@@ -80,4 +80,20 @@ Pin notes (canoe-transportation's 2026-11 update re-pinned several sources):
 - `eafo`: pinned by CANOE_CLOUD to the 2026-11-27 CSVs, because EAFO replaced the files transport pinned and keeps no old versions. The page HTML is not pinned, as it carries per-request tokens. EAFO updates the current year's rows (and has restated fleet history), so expect these pins to go stale.
 - The iZEV data dictionary PDF has no pin; transport does not download it.
 
-CER Canada's Energy Future is covered by the `cer` ingestor. Sources that cannot be downloaded (GREET, Autonomie/BEAN, RAMP charging profiles, EPA OMEGA extract and reviewed manual values) go through `bronze register-manual`.
+CER Canada's Energy Future is covered by the `cer` ingestor. Sources that cannot be downloaded (GREET, Autonomie/BEAN, RAMP charging profiles, EPA OMEGA extract and reviewed manual values) go through `bronze register-manual`. Each of transport's reviewed manual parameter files is its own source: `transport_manual_chargers`, `transport_manual_cost_invest`, `transport_manual_cost_variable`, `transport_manual_efficiency`, `transport_manual_lifetimes` and `transport_manual_capacity_to_activity` (transport's own assumption, with no external citation).
+
+## Transportation sector silver
+The transport silver transformers live in `canoe_lake/canoe_lake/transport/`, one module per source family, and their parsing rules are in `canoe_lake/transport_silver.yaml`. They port the parsing half of canoe-transportation's `src/fetching/` normalizers (at commit 01735f1), so silver matches what transport reads, but they keep the whole source: transport's scenario filters (regions, years, selected rows) and its modelling steps (aggregations, mappings to model classes, derived efficiencies) are left to consumers.
+
+Conventions:
+- Table names follow the source, as in the other sectors (for example `nrcan_ceud`, `statcan_23100308`).
+- Regions are written only as codes listed in `regions.OUTPUT_CODES`: CANOE's province codes (AB, BC, MB, NB, NLLAB, NS, ON, PEI, QC, SK, from `CANOEProvince.short()`), ATL for NRCan's Atlantic total, and YT, NT, NU and CAN, which CANOE does not read but which are kept. Where a source label only names a province, silver keeps the code, not the long name. "British Columbia and the Territories" (NRCan's `bct` files, StatCan 20-10-0021) is written as BC, as canoe-transportation and CANOE treat it. `is_aggregate` is true for CAN and ATL, so summing every row of a table would double-count.
+- If a bronze file no longer has the structure its parser expects (a missing column, file or label), the transformer raises `TransportSilverError` instead of writing silver.
+
+Tests: `tests/test_transport_silver.py` runs each parser on small hand-made inputs. It needs nothing but this package.
+
+Silver tables:
+
+| Silver table(s) | Bronze source | Contents |
+|---|---|---|
+| `transport_manual_*` | the six manual sources | Each file as published, with numeric columns typed and citation text unchanged |
