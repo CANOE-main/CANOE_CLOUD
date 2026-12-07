@@ -382,12 +382,18 @@ def download_file(url: str, file_path: Path, sha256: str = None, md5: str = None
                         f.write(chunk)
                         h_sha256.update(chunk)
                         h_md5.update(chunk)
+            # A short body is usually a truncated transfer: retry before failing on the pin.
+            if size is not None and file_path.stat().st_size < size and attempt < retries:
+                logger.warning(f"Retrying {url}: got {file_path.stat().st_size} of {size} bytes")
+                time.sleep(attempt)
+                continue
             break
         except requests.RequestException as e:
             if attempt == retries:
                 raise
             logger.warning(f"Retrying {url} after error: {e}")
-            time.sleep(attempt)
+            rate_limited = getattr(getattr(e, "response", None), "status_code", None) == 429
+            time.sleep(20 * attempt if rate_limited else attempt)
 
     actual_size = file_path.stat().st_size
     if size is not None and actual_size != size:
@@ -741,7 +747,7 @@ def ingest_eafo(output_dir: Path) -> dict:
     for item in files:
         logger.info(f"Downloading EAFO file from {item['url']}")
         download_file(item["url"], output_dir / item["name"], sha256=item.get("sha256"), size=item.get("bytes"))
-        time.sleep(2)  # EAFO rate-limits rapid requests (HTTP 429)
+        time.sleep(5)  # EAFO rate-limits rapid requests (HTTP 429)
 
     return {
         "file_path": str(output_dir),

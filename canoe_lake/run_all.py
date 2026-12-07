@@ -2,7 +2,7 @@ import logging
 import sys
 import traceback
 from dotenv import load_dotenv
-load_dotenv('../.env')
+load_dotenv(Path(__file__).resolve().parent.parent / '.env')
 
 from canoe_lake.catalog import init_catalog
 from canoe_lake.bronze import ingest_bronze, INGESTORS
